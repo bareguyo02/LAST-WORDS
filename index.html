@@ -1,0 +1,41 @@
+<!DOCTYPE html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>LAST WORDS</title>
+<style>body{margin:0;font-family:Georgia,serif;background:#07122e;color:#f3d9a4;text-align:center;padding:20px 16px 90px}h1{letter-spacing:3px}.seal{width:110px;height:110px;border:3px solid #d4af37;border-radius:50%;margin:20px auto;display:flex;align-items:center;justify-content:center;font-size:38px;color:#d4af37;box-shadow:0 0 30px #d4af3766}.card{background:#0d1d45;border:1px solid #d4af3766;border-radius:18px;padding:18px;margin:14px auto;max-width:520px;text-align:left}input,textarea,select{width:100%;box-sizing:border-box;padding:14px;margin:7px 0;border-radius:12px;border:1px solid #d4af37;background:#07122e;color:#fff;font-size:16px}button{width:100%;padding:16px;margin:8px 0;border:0;border-radius:14px;font-size:17px;font-weight:bold}.gold{background:linear-gradient(#f3d9a4,#c9962e);color:#07122e}.dark{background:#12265c;color:#f3d9a4;border:1px solid #d4af37}.paypal{background:#003087;color:#fff}nav{position:fixed;bottom:0;left:0;right:0;background:#050d24;display:flex;justify-content:space-around;padding:14px;border-top:1px solid #d4af37}nav span{cursor:pointer}.screen{display:none}.active{display:block}.small{font-size:13px;color:#cbb27a}a{color:#f3d9a4}</style></head><body>
+<div id="home" class="screen active"><div class="seal">LW</div><h1>LAST WORDS</h1><p><i>Write today. They read it when it matters.</i></p>
+<div class="card">✉️ <b>Seal a letter for the future</b><p class="small">Birthday, wedding, graduation, or one day when they need your words.</p><button class="gold" onclick="show('write')">✍️ Write a Letter</button><button class="dark" onclick="show('letters')">My Letters</button></div>
+<div class="card">🔒 Sealed until opening day<br>🎁 Gift opening available<br>💳 Card + PayPal</div></div>
+
+<div id="write" class="screen"><h1>Write</h1><div class="card">
+<input id="from" placeholder="Your name"><input id="to" placeholder="For who? e.g. Emma">
+<input id="title" placeholder="Title e.g. Open on your 18th birthday">
+<label>Opening date</label><input id="date" type="date">
+<textarea id="msg" rows="8" placeholder="My dear..."></textarea>
+<label><input type="checkbox" id="gift" style="width:auto" onchange="price()"> 🎁 Gift Opening +$3 (they open free)</label>
+<p id="total"><b>Total: $10</b></p>
+<button class="gold" onclick="pay('Card')">Pay with Card</button>
+<button class="paypal" onclick="pay('PayPal')">Pay with PayPal</button>
+<p class="small">First letter free for testing. Payment connects next.</p></div></div>
+
+<div id="letters" class="screen"><h1>My Letters</h1><div id="list"></div></div>
+
+<div id="profile" class="screen"><h1>Profile</h1><div class="card"><p>👤 Sign in coming next</p><button class="dark">Continue with Google</button><button class="dark">Continue with Email</button><p class="small">No password needed. Your words are safe.</p></div></div>
+
+<div id="view" class="screen"><div class="seal">✉️</div><h1 id="vtitle"></h1><p id="vfrom"></p><div class="card" id="vbody"></div><button class="gold" onclick="show('home')">Write Your Own Letter</button></div>
+
+<nav><span onclick="show('home')">🏠<br>Home</span><span onclick="show('letters');render()">✉️<br>Letters</span><span onclick="show('write')">✍️<br>Write</span><span onclick="show('profile')">👤<br>Profile</span></nav>
+<script>
+let letters=JSON.parse(localStorage.lw||'[]');
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(id).classList.add('active');scrollTo(0,0)}
+function price(){total.innerHTML='<b>Total: $'+(gift.checked?13:10)+'</b>'}
+function pay(m){if(!from.value||!to.value||!date.value||!msg.value)return alert('Fill name, who, date and letter');
+let L={from:from.value,to:to.value,title:title.value||'A letter for you',date:date.value,msg:msg.value,gift:gift.checked};
+letters.push(L);localStorage.lw=JSON.stringify(letters);
+let link=location.href.split('#')[0]+'#'+btoa(unescape(encodeURIComponent(JSON.stringify(L))));
+let text=encodeURIComponent('✉️ '+L.from+' sealed a letter for '+L.to+'. Opens '+L.date+' '+link);
+if(confirm('Sealed ✅ Share on WhatsApp now?'))location.href='https://wa.me/?text='+text;else{prompt('Copy your letter link:',link);show('letters');render()}}
+function render(){list.innerHTML=letters.length?letters.map((L,i)=>{let d=Math.ceil((new Date(L.date)-Date.now())/864e5);return `<div class="card">✉️ <b>${L.title}</b><br>For ${L.to} • Opens ${L.date}<br>${d>0?'🔒 '+d+' days left':'🎉 Opening day'}</div>`}).join(''):'<div class="card">No letters yet.</div>'}
+if(location.hash.length>10){try{let L=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1)))));
+let d=Math.ceil((new Date(L.date)-Date.now())/864e5);show('view');vtitle.textContent=L.title;vfrom.textContent='For '+L.to+' • From '+L.from;
+vbody.innerHTML=d>0?`🔒 <b>Sealed</b><br><br>Opens ${L.date}<br><h2>${d} days left</h2><p class="small">Keep this link safe.</p>`:(L.gift?`<p>${L.msg.replace(/\n/g,'<br>')}</p><p>❤️ ${L.from}</p>`:`🎉 Opening day<br><br><button class="gold" onclick="alert('Pay $3 opening coming next')">Open Letter $3</button><button class="paypal">Pay with PayPal</button>`);
+}catch(e){}}
+render();
+</script></body></html>
