@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.bareguyo02.agfamily",
+        "sha256_cert_fingerprints": ["EE:40:F1:63:5E:51:49:D2:59:95:4B:49:A6:21:DB:48:DD:CD:DE:DB:9A:19:A0:32:B1:7D:45:43:18:1D:F0:FC"]
+      }
+    }]
